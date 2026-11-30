@@ -46,8 +46,10 @@
   HidPkg/UsbKbHidDxe/UsbKbHidDxe.inf
   HidPkg/UsbMouseHidDxe/UsbMouseHidDxe.inf
   HidPkg/UsbHidDxe/UsbHidDxe.inf
+  HidPkg/UsbHidDxeVJ/UsbHidDxeVJ.inf
   HidPkg/UefiHidDxe/UefiHidDxe.inf
   HidPkg/UefiHidDxeV2/UefiHidDxeV2.inf
+  HidPkg/UefiHidDxeVJ/UefiHidDxeVJ.inf
 
 [BuildOptions]
 #force deprecated interfaces off

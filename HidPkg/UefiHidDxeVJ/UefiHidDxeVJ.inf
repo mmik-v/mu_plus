@@ -1,0 +1,29 @@
+### @file
+#
+# UEFI console input support consuming HidIo using the Patina UEFI HID component.
+#
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+###
+
+[Defines]
+  INF_VERSION               = 1.27
+  BASE_NAME                 = UefiHidDxeVJ
+  FILE_GUID                 = 460DB01D-F20F-4F52-8474-553460AC1A1B
+  MODULE_TYPE               = DXE_DRIVER
+  RUST_MODULE               = TRUE
+
+[Sources]
+  Cargo.toml
+
+[Packages]
+  MdePkg/MdePkg.dec
+  HidPkg/HidPkg.dec
+
+[Protocols]
+  gEfiTimerArchProtocolGuid
+  gHidIoProtocolGuid          ## CONSUMES
+
+[Depex]
+  gEfiTimerArchProtocolGuid

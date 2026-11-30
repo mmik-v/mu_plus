@@ -1,0 +1,44 @@
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[package]
+name = "UefiHidDxeVJ"
+description = "UEFI HID console input DXE driver and Patina component."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0 AND BSD-2-Clause-Patent"
+authors = ["Microsoft"]
+publish = false
+
+[lib]
+name = "uefi_hid_dxe_vj"
+
+[[bin]]
+name = "UefiHidDxeVJ"
+path = "src/main.rs"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
+
+[features]
+default = ["ctrl-alt-del"]
+ci_features = []
+ctrl-alt-del = []
+std = ["patina/std"]
+
+[dependencies]
+HidDxeServices = { path = "../Crates/HidDxeServices" }
+hidparser = { version = "1" }
+log = { version = "0.4", default-features = false }
+num_enum = { version = "0.7", default-features = false }
+patina = { version = "=24.2.0", features = ["alloc"] }
+r-efi = { version = "7", default-features = false }
+scroll = { version = "0.13", default-features = false, features = ["derive"] }
+
+[dev-dependencies]
+mockall = { version = "0.13.0" }
+patina = { version = "=24.2.0", features = ["mockall"] }

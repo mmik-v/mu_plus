@@ -1,0 +1,30 @@
+### @file
+#
+# USB HID driver consuming USB IO and producing HidIo using the Patina USB HID component.
+#
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+###
+
+[Defines]
+  INF_VERSION               = 1.27
+  BASE_NAME                 = UsbHidDxeVJ
+  FILE_GUID                 = 41F9B985-BDE8-4B82-B1A1-F35C24651F4E
+  MODULE_TYPE               = DXE_DRIVER
+  RUST_MODULE               = TRUE
+
+[Sources]
+  Cargo.toml
+
+[Packages]
+  MdePkg/MdePkg.dec
+  HidPkg/HidPkg.dec
+
+[Protocols]
+  gEfiTimerArchProtocolGuid
+  gEfiUsbIoProtocolGuid       ## CONSUMES
+  gHidIoProtocolGuid          ## PRODUCES
+
+[Depex]
+  gEfiTimerArchProtocolGuid

@@ -547,7 +547,9 @@ fn usage_to_efi_key(usage: Usage) -> Option<EfiKey> {
         0x00070063 => Some(EfiKey::Period),
         0x00070064 => Some(EfiKey::B0),
         0x00070065 => Some(EfiKey::A4),
-        0x00070066..=0x000700DF => None, // not used by EFI keyboard layout.
+        0x00070087 => Some(EfiKey::Intl0), // International1: Japanese Ro (backslash/underscore).
+        0x00070089 => Some(EfiKey::Intl2), // International3: Japanese Yen (backslash/pipe).
+        0x00070066..=0x000700DF => None,   // remaining usages not used by EFI keyboard layout.
         0x000700E0 => Some(EfiKey::LCtrl),
         0x000700E1 => Some(EfiKey::LShift),
         0x000700E2 => Some(EfiKey::LAlt),
@@ -660,6 +662,56 @@ mod test {
     }
 
     //most key_queue functionality is covered by tests in keyboard.rs. Here follows a few misc test cases.
+
+    #[test]
+    fn japanese_layout_should_translate_alphanumeric_keys() {
+        let cases = [
+            (0x00070004, 'a', 'A'),
+            (0x0007001E, '1', '!'),
+            (0x0007001F, '2', '"'),
+            (0x00070020, '3', '#'),
+            (0x00070021, '4', '$'),
+            (0x00070022, '5', '%'),
+            (0x00070023, '6', '&'),
+            (0x00070024, '7', '\''),
+            (0x00070025, '8', '('),
+            (0x00070026, '9', ')'),
+            (0x00070027, '0', '\0'),
+            (0x0007002D, '-', '='),
+            (0x0007002E, '^', '~'),
+            (0x0007002F, '@', '`'),
+            (0x00070030, '[', '{'),
+            (0x00070031, ']', '}'),
+            (0x00070032, ']', '}'),
+            (0x00070033, ';', '+'),
+            (0x00070034, ':', '*'),
+            (0x00070035, '\0', '\0'),
+            (0x00070036, ',', '<'),
+            (0x00070037, '.', '>'),
+            (0x00070038, '/', '?'),
+            (0x00070087, '\\', '_'),
+            (0x00070089, '\\', '|'),
+        ];
+
+        for (usage, unshifted, shifted) in cases {
+            for shift_active in [false, true] {
+                let mut key_queue = KeyQueue::default();
+                key_queue.set_layout(Some(hii_keyboard_layout::get_default_keyboard_layout()));
+                if shift_active {
+                    key_queue.keystroke(Usage::from(0x000700E1), super::KeyAction::KeyDown);
+                }
+
+                key_queue.keystroke(Usage::from(usage), super::KeyAction::KeyDown);
+                key_queue.keystroke(Usage::from(usage), super::KeyAction::KeyUp);
+
+                let expected = if shift_active { shifted } else { unshifted };
+                let expected = (expected != '\0').then_some((expected as u16, super::SCAN_NULL));
+                let actual = key_queue.pop_key().map(|stroke| (stroke.key.unicode_char, stroke.key.scan_code));
+                assert_eq!(actual, expected, "usage {usage:#010x}, shift {shift_active}");
+                assert!(key_queue.pop_key().is_none());
+            }
+        }
+    }
 
     #[test]
     fn test_ord_key_comparisons() {

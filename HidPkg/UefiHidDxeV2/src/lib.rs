@@ -28,7 +28,12 @@ pub mod driver_binding;
 pub mod hid;
 pub mod hid_io;
 pub mod keyboard;
+mod keyboard_layout;
 pub mod pointer;
+
+#[cfg(test)]
+#[path = "../build_support.rs"]
+mod build_support;
 
 use core::{ptr, sync::atomic::AtomicPtr};
 

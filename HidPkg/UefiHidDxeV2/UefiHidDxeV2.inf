@@ -18,5 +18,12 @@
 [Sources]
   Cargo.toml
 
+[Packages]
+  MdePkg/MdePkg.dec
+  HidPkg/HidPkg.dec
+
+[FixedPcd]
+  gHidPkgTokenSpaceGuid.PcdHidKeyboardLayout
+
 [Depex]
   TRUE

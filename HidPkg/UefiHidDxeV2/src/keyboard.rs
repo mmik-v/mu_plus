@@ -436,7 +436,7 @@ impl KeyboardHidHandler {
         let status = unsafe {
             (hii_database_protocol.new_package_list)(
                 hii_database_protocol_ptr,
-                hii_keyboard_layout::get_default_keyboard_pkg_list_buffer().as_ptr() as *const hii::PackageListHeader,
+                crate::keyboard_layout::default_keyboard_pkg_list_buffer().as_ptr() as *const hii::PackageListHeader,
                 ptr::null_mut(),
                 ptr::addr_of_mut!(hii_handle),
             )

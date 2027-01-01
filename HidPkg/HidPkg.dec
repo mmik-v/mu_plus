@@ -35,6 +35,13 @@
   gHidKeyboardLayoutPackageGuid      = {0x57adcfa9, 0xc08a, 0x40b9, {0x86, 0x87, 0x65, 0xe2, 0xec, 0xe0, 0xe5, 0xe1}}
   gHidKeyboardLayoutKeyGuid          = {0xdcafaba8, 0xcde5, 0x40a1, {0x9a, 0xd3, 0x48, 0x76, 0x44, 0x71, 0x7e, 0x47}}
 
+[PcdsFixedAtBuild]
+  ## Default UefiHidDxeV2 keyboard layout: 0 = US-104, 1 = Japanese-106 (alphanumeric).
+  # An existing active HII layout takes precedence over this fallback.
+  # @Prompt Default HID keyboard layout.
+  # @ValidList 0x80000001 | 0, 1
+  gHidPkgTokenSpaceGuid.PcdHidKeyboardLayout|1|UINT8|0x00010300
+
 [PcdsFixedAtBuild, PcdsPatchableInModule]
   ## List of {InterfaceClass, InterfaceSubClass, InterfaceProtocol} tuples that should be excluded from being managed by
   # the UsbHidDxe driver. The list is terminated by a record of all zeros.

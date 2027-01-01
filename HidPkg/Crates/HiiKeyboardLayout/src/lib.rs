@@ -471,10 +471,57 @@ macro_rules! key_descriptor {
     };
 }
 
-/// Returns a default HiiKeyboardLayout for a Japanese 106-key keyboard in alphanumeric mode.
-/// The yen-labelled key produces ASCII backslash. Kana/IME conversion is not implemented.
-#[rustfmt::skip]
+/// Returns the default layout, currently Japanese 106.
 pub fn get_default_keyboard_layout() -> HiiKeyboardLayout {
+    get_japanese_106_keyboard_layout()
+}
+
+/// Returns a Japanese 106-key layout in alphanumeric mode.
+/// The yen-labelled key produces ASCII backslash. Kana/IME conversion is not implemented.
+pub fn get_japanese_106_keyboard_layout() -> HiiKeyboardLayout {
+    let mut layout = get_us_104_keyboard_layout();
+    for key in &mut layout.keys {
+        let HiiKey::Key(descriptor) = key else { continue };
+        let (unicode, shifted_unicode) = match descriptor.key {
+            EfiKey::E2 => ('2', '"'),
+            EfiKey::E6 => ('6', '&'),
+            EfiKey::E7 => ('7', '\''),
+            EfiKey::E8 => ('8', '('),
+            EfiKey::E9 => ('9', ')'),
+            EfiKey::E10 => ('0', '\0'),
+            EfiKey::E11 => ('-', '='),
+            EfiKey::E12 => ('^', '~'),
+            EfiKey::D11 => ('@', '`'),
+            EfiKey::D12 => ('[', '{'),
+            // D13/C12 are alternate HID usages for the key beside Enter.
+            EfiKey::D13 | EfiKey::C12 => (']', '}'),
+            EfiKey::C10 => (';', '+'),
+            EfiKey::C11 => (':', '*'),
+            EfiKey::E0 => {
+                descriptor.affected_attribute = 0;
+                ('\0', '\0')
+            }
+            _ => continue,
+        };
+        descriptor.unicode = unicode as u16;
+        descriptor.shifted_unicode = shifted_unicode as u16;
+    }
+
+    // International1 (Ro) and International3 (Yen) are outside the base UEFI position diagram.
+    layout.keys.extend([
+        key!(EfiKey::Intl0, '\\', '_', '\0', '\0', NULL_MODIFIER, AFFECTED_BY_STANDARD_SHIFT),
+        key!(EfiKey::Intl2, '\\', '|', '\0', '\0', NULL_MODIFIER, AFFECTED_BY_STANDARD_SHIFT),
+    ]);
+    layout.descriptions = vec![HiiKeyboardDescription {
+        language: String::from("ja-JP"),
+        description: String::from("Japanese 106 Keyboard"),
+    }];
+    layout
+}
+
+/// Returns a standard US-104 layout.
+#[rustfmt::skip]
+pub fn get_us_104_keyboard_layout() -> HiiKeyboardLayout {
   HiiKeyboardLayout {
     guid: DEFAULT_KEYBOARD_LAYOUT_GUID,
     keys: vec![
@@ -505,36 +552,32 @@ pub fn get_default_keyboard_layout() -> HiiKeyboardLayout {
       key!(EfiKey::D6,          'y',    'Y',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT | AFFECTED_BY_CAPS_LOCK),
       key!(EfiKey::B1,          'z',    'Z',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT | AFFECTED_BY_CAPS_LOCK),
       key!(EfiKey::E1,          '1',    '!',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E2,          '2',    '"',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E2,          '2',    '@',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::E3,          '3',    '#',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::E4,          '4',    '$',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::E5,          '5',    '%',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E6,          '6',    '&',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E7,          '7',    '\'',   '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E8,          '8',    '(',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E9,          '9',    ')',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E10,         '0',    '\0',   '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E6,          '6',    '^',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E7,          '7',    '&',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E8,          '8',    '*',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E9,          '9',    '(',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E10,         '0',    ')',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::Enter,       '\x0d', '\x0d', '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
       key!(EfiKey::Esc,         '\x1b', '\x1b', '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
       key!(EfiKey::BackSpace,   '\x08', '\x08', '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
       key!(EfiKey::Tab,         '\x09', '\x09', '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
       key!(EfiKey::SpaceBar,    ' ',    ' ',    '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
-      key!(EfiKey::E11,         '-',    '=',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E12,         '^',    '~',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::D11,         '@',    '`',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::D12,         '[',    '{',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      // D13/C12 are alternate HID usages for the key beside Enter.
-      key!(EfiKey::D13,         ']',    '}',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::C12,         ']',    '}',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::C10,         ';',    '+',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::C11,         ':',    '*',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::E0,          '\0',   '\0',   '\0',   '\0',   NULL_MODIFIER,                0                                                 ),
+      key!(EfiKey::E11,         '-',    '_',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E12,         '=',    '+',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::D11,         '[',    '{',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::D12,         ']',    '}',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::D13,         '\\',   '|',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::C12,         '\\',   '|',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::C10,         ';',    ':',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::C11,         '\'',   '"',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
+      key!(EfiKey::E0,          '`',    '~',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::B8,          ',',    '<',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::B9,          '.',    '>',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::B10,         '/',    '?',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      // International1 (Ro) and International3 (Yen) are outside the base UEFI position diagram.
-      key!(EfiKey::Intl0,       '\\',   '_',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
-      key!(EfiKey::Intl2,       '\\',   '|',    '\0',   '\0',   NULL_MODIFIER,                AFFECTED_BY_STANDARD_SHIFT                        ),
       key!(EfiKey::CapsLock,    '\0',   '\0',   '\0',   '\0',   CAPS_LOCK_MODIFIER,           0                                                 ),
       key!(EfiKey::F1,          '\0',   '\0',   '\0',   '\0',   FUNCTION_KEY_ONE_MODIFIER,    0                                                 ),
       key!(EfiKey::F2,          '\0',   '\0',   '\0',   '\0',   FUNCTION_KEY_TWO_MODIFIER,    0                                                 ),
@@ -590,8 +633,8 @@ pub fn get_default_keyboard_layout() -> HiiKeyboardLayout {
     ],
     descriptions: vec![
       HiiKeyboardDescription {
-        language: String::from("ja-JP"),
-        description: String::from("Japanese 106 Keyboard")
+        language: String::from("en-US"),
+        description: String::from("English Keyboard")
       }
     ]
   }
@@ -632,9 +675,16 @@ pub fn get_default_keyboard_pkg_list() -> HiiKeyboardPkgList {
 /// );
 /// ```
 pub fn get_default_keyboard_pkg_list_buffer() -> Vec<u8> {
+    get_keyboard_pkg_list_buffer(get_default_keyboard_layout())
+}
+
+/// Serializes a single layout using the default keyboard package list GUID.
+pub fn get_keyboard_pkg_list_buffer(layout: HiiKeyboardLayout) -> Vec<u8> {
+    let mut package_list = get_default_keyboard_pkg_list();
+    package_list.package.layouts = vec![layout];
     let mut buffer = vec![0u8; 4096];
 
-    let result = buffer.pwrite(&get_default_keyboard_pkg_list(), 0);
+    let result = buffer.pwrite(&package_list, 0);
     if let Ok(buffer_size) = result {
         buffer.resize(buffer_size, 0);
         buffer
@@ -670,8 +720,8 @@ mod tests {
     use scroll::{Pread, Pwrite};
 
     use crate::{
-        EfiKey, HiiKey, HiiKeyDescriptor, HiiKeyboardPkg, HiiKeyboardPkgList, HiiNsKeyDescriptor,
-        get_default_keyboard_pkg,
+        get_default_keyboard_pkg, get_us_104_keyboard_layout, EfiKey, HiiKey, HiiKeyDescriptor, HiiKeyboardPkg,
+        HiiKeyboardPkgList, HiiNsKeyDescriptor,
     };
 
     macro_rules! test_collateral {
@@ -692,15 +742,18 @@ mod tests {
     }
 
     #[test]
-    fn reference_layout_should_serialize_deserialize_consistently() {
+    fn us_104_layout_should_match_reference_binary() {
         let mut test_file = File::open(test_collateral!("KeyboardLayout.bin")).expect("failed to open test file.");
         let mut file_buffer = Vec::new();
 
         test_file.read_to_end(&mut file_buffer).expect("failed to read test file");
 
         let file_pkg: HiiKeyboardPkg = file_buffer.pread(0).unwrap();
+        let test_pkg = HiiKeyboardPkg { layouts: vec![get_us_104_keyboard_layout()] };
+        assert_eq!(file_pkg, test_pkg);
+
         let mut test_buffer = [0u8; 4096];
-        let pkg_buffer_size = test_buffer.pwrite(&file_pkg, 0).unwrap();
+        let pkg_buffer_size = test_buffer.pwrite(&test_pkg, 0).unwrap();
 
         assert_eq!(file_buffer, test_buffer[0..pkg_buffer_size]);
     }
@@ -719,7 +772,7 @@ mod tests {
         assert_eq!(file_buffer, test_buffer[0..pkg_buffer_size]);
 
         // Reconstruct the US reference layout with a non-spacing key, independently of the Japanese default.
-        let mut test_pkg: HiiKeyboardPkg = include_bytes!(test_collateral!("KeyboardLayout.bin")).pread(0).unwrap();
+        let mut test_pkg = HiiKeyboardPkg { layouts: vec![get_us_104_keyboard_layout()] };
 
         let keys = &mut test_pkg.layouts[0].keys;
 
